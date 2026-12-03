@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+
+{% block title %}Empréstimos{% endblock %}
+
+{% block content %}
+<header class="pagina-cabecalho">
+    <div>
+        <h1 class="pagina-titulo">Empréstimos</h1>
+        <p class="pagina-subtitulo">Acompanhe os prazos e a situação dos empréstimos da biblioteca.</p>
+    </div>
+    <div class="tabela-acoes">
+        <span class="badge badge-azul">{{ emprestimos|length }} empréstimo(s)</span>
+        <a class="btn btn-principal" href="{{ url_for('novo_emprestimo') }}">Novo empréstimo</a>
+    </div>
+</header>
+
+<section class="card">
+    <nav class="barra-busca" aria-label="Filtrar empréstimos por status">
+        <a class="btn btn-pequeno {{ 'btn-principal' if status_atual == 'todos' else 'btn-secundario' }}"
+           href="{{ url_for('emprestimos') }}">
+            Todos
+        </a>
+        <a class="btn btn-pequeno {{ 'btn-principal' if status_atual == 'ativos' else 'btn-secundario' }}"
+           href="{{ url_for('emprestimos', status='ativos') }}">
+            Ativos
+        </a>
+        <a class="btn btn-pequeno {{ 'btn-principal' if status_atual == 'atrasados' else 'btn-secundario' }}"
+           href="{{ url_for('emprestimos', status='atrasados') }}">
+            Atrasados
+        </a>
+        <a class="btn btn-pequeno {{ 'btn-principal' if status_atual == 'devolvidos' else 'btn-secundario' }}"
+           href="{{ url_for('emprestimos', status='devolvidos') }}">
+            Devolvidos
+        </a>
+    </nav>
+
+    {% if emprestimos %}
+        {% set badge_por_status = {
+            'Devolvido': 'badge-cinza',
+            'Atrasado': 'badge-vermelho',
+            'No prazo': 'badge-azul'
+        } %}
+        <div class="tabela-container">
+            <table class="tabela">
+                <thead>
+                    <tr>
+                        <th>Livro</th>
+                        <th>Leitor</th>
+                        <th>Data do empréstimo</th>
+                        <th>Data prevista</th>
+                        <th>Status</th>
+                        <th>Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for emprestimo in emprestimos %}
+                        <tr>
+                            <td>{{ emprestimo.livro_titulo }}</td>
+                            <td>{{ emprestimo.leitor_nome }}</td>
+                            <td>{{ emprestimo.data_emprestimo | data_br }}</td>
+                            <td>{{ emprestimo.data_prevista | data_br }}</td>
+                            <td>
+                                <span class="badge {{ badge_por_status[emprestimo.status] }}">{{ emprestimo.status }}</span>
+                            </td>
+                            <td class="tabela-acoes">
+                                {% if emprestimo.data_devolucao is none %}
+                                    <form method="post" action="{{ url_for('devolver_emprestimo', id=emprestimo.id) }}">
+                                        <button class="btn btn-principal btn-pequeno" type="submit">Devolver</button>
+                                    </form>
+                                {% else %}
+                                    <span class="campo-ajuda">Em {{ emprestimo.data_devolucao | data_br }}</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="estado-vazio">
+            <p class="estado-vazio-titulo">Nenhum empréstimo encontrado</p>
+            <p class="estado-vazio-texto">
+                Não há empréstimos correspondentes ao filtro selecionado.
+            </p>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}

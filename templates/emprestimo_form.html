@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+
+{% block title %}Novo empréstimo{% endblock %}
+
+{% block content %}
+<header class="pagina-cabecalho">
+    <div>
+        <h1 class="pagina-titulo">Novo empréstimo</h1>
+        <p class="pagina-subtitulo">Selecione um livro disponível e o leitor para registrar a retirada.</p>
+    </div>
+    <a class="btn btn-secundario" href="{{ url_for('emprestimos') }}">Voltar aos empréstimos</a>
+</header>
+
+<section class="card">
+    {% if livros and leitores %}
+        <form class="formulario" method="post" action="{{ url_for('novo_emprestimo') }}">
+            <div class="campo">
+                <label for="livro_id">Livro disponível</label>
+                <select id="livro_id" name="livro_id">
+                    <option value="">Selecione um livro...</option>
+                    {% for livro in livros %}
+                        <option value="{{ livro.id }}"
+                                {% if livro_id_selecionado == (livro.id | string) %}selected{% endif %}>
+                            {{ livro.titulo }} — {{ livro.autor }} ({{ livro.disponiveis }} de {{ livro.exemplares }})
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="campo">
+                <label for="leitor_id">Leitor</label>
+                <select id="leitor_id" name="leitor_id">
+                    <option value="">Selecione um leitor...</option>
+                    {% for leitor in leitores %}
+                        <option value="{{ leitor.id }}"
+                                {% if leitor_id_selecionado == (leitor.id | string) %}selected{% endif %}>
+                            {{ leitor.nome }} ({{ leitor.email }})
+                        </option>
+                    {% endfor %}
+                </select>
+                <span class="campo-ajuda">Limite máximo de 3 empréstimos ativos por leitor.</span>
+            </div>
+
+            <div class="campo">
+                <span class="card-numero-rotulo">Data prevista de devolução (prazo de 14 dias)</span>
+                <div>
+                    <span class="badge badge-azul">{{ data_prevista | data_br }}</span>
+                </div>
+                <span class="campo-ajuda">Calculada automaticamente pelo servidor no momento do registro.</span>
+            </div>
+
+            <div class="formulario-acoes">
+                <button class="btn btn-principal" type="submit">Registrar empréstimo</button>
+                <a class="btn btn-secundario" href="{{ url_for('emprestimos') }}">Cancelar</a>
+            </div>
+        </form>
+    {% else %}
+        <div class="estado-vazio">
+            <p class="estado-vazio-titulo">Não é possível registrar empréstimo agora</p>
+            <p class="estado-vazio-texto">
+                {% if not livros %}
+                    Nenhum livro possui exemplar disponível no momento.
+                {% else %}
+                    Cadastre ao menos um leitor antes de registrar um empréstimo.
+                {% endif %}
+            </p>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}

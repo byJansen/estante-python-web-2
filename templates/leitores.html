@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+
+{% block title %}Leitores{% endblock %}
+
+{% block content %}
+<header class="pagina-cabecalho">
+    <div>
+        <h1 class="pagina-titulo">Leitores</h1>
+        <p class="pagina-subtitulo">Consulte, cadastre e atualize os leitores da biblioteca.</p>
+    </div>
+    <div class="tabela-acoes">
+        <span class="badge badge-azul">{{ leitores|length }} leitor(es)</span>
+        <a class="btn btn-principal" href="{{ url_for('novo_leitor') }}">Novo leitor</a>
+    </div>
+</header>
+
+<section class="card">
+    <form class="barra-busca" method="get" action="{{ url_for('leitores') }}">
+        <input
+            class="campo-busca"
+            type="search"
+            name="q"
+            value="{{ busca }}"
+            placeholder="Buscar por nome..."
+            aria-label="Buscar por nome"
+        >
+        <button class="btn btn-principal" type="submit">Buscar</button>
+        {% if busca %}
+            <a class="btn btn-secundario" href="{{ url_for('leitores') }}">Limpar</a>
+        {% endif %}
+    </form>
+
+    {% if leitores %}
+        <div class="tabela-container">
+            <table class="tabela">
+                <thead>
+                    <tr>
+                        <th>Nome</th>
+                        <th>E-mail</th>
+                        <th>Telefone</th>
+                        <th>Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for leitor in leitores %}
+                        <tr>
+                            <td>{{ leitor.nome }}</td>
+                            <td>{{ leitor.email }}</td>
+                            <td>{{ leitor.telefone }}</td>
+                            <td class="tabela-acoes">
+                                <a class="btn btn-secundario btn-pequeno" href="{{ url_for('editar_leitor', id=leitor.id) }}">Editar</a>
+                                <a class="btn btn-perigo btn-pequeno" href="{{ url_for('excluir_leitor', id=leitor.id) }}">Excluir</a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="estado-vazio">
+            <p class="estado-vazio-titulo">Nenhum leitor encontrado</p>
+            <p class="estado-vazio-texto">
+                {% if busca %}
+                    Não encontramos leitores com "{{ busca }}". Tente outro nome.
+                {% else %}
+                    Ainda não existem leitores cadastrados.
+                {% endif %}
+            </p>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}

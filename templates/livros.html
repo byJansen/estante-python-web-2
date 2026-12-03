@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+
+{% block title %}Acervo{% endblock %}
+
+{% block content %}
+<header class="pagina-cabecalho">
+    <div>
+        <h1 class="pagina-titulo">Acervo</h1>
+        <p class="pagina-subtitulo">Consulte os livros cadastrados e a disponibilidade de exemplares.</p>
+    </div>
+    <div class="tabela-acoes">
+        <span class="badge badge-azul">{{ livros|length }} título(s)</span>
+        <a class="btn btn-principal" href="{{ url_for('novo_livro') }}">Novo livro</a>
+    </div>
+</header>
+
+<section class="card">
+    <form class="barra-busca" method="get" action="{{ url_for('livros') }}">
+        <input
+            class="campo-busca"
+            type="search"
+            name="q"
+            value="{{ busca }}"
+            placeholder="Buscar por título ou autor..."
+            aria-label="Buscar por título ou autor"
+        >
+        <button class="btn btn-principal" type="submit">Buscar</button>
+        {% if busca %}
+            <a class="btn btn-secundario" href="{{ url_for('livros') }}">Limpar</a>
+        {% endif %}
+    </form>
+
+    {% if livros %}
+        <div class="tabela-container">
+            <table class="tabela">
+                <thead>
+                    <tr>
+                        <th>Título</th>
+                        <th>Autor</th>
+                        <th>Ano</th>
+                        <th>Disponibilidade</th>
+                        <th>Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for livro in livros %}
+                        <tr>
+                            <td>{{ livro.titulo }}</td>
+                            <td>{{ livro.autor }}</td>
+                            <td>{{ livro.ano }}</td>
+                            <td>
+                                {% if livro.disponiveis > 0 %}
+                                    <span class="badge badge-verde">{{ livro.disponiveis }} de {{ livro.exemplares }}</span>
+                                {% else %}
+                                    <span class="badge badge-vermelho">{{ livro.disponiveis }} de {{ livro.exemplares }}</span>
+                                {% endif %}
+                            </td>
+                            <td class="tabela-acoes">
+                                <a class="btn btn-secundario btn-pequeno" href="{{ url_for('editar_livro', id=livro.id) }}">Editar</a>
+                                <a class="btn btn-perigo btn-pequeno" href="{{ url_for('excluir_livro', id=livro.id) }}">Excluir</a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="estado-vazio">
+            <p class="estado-vazio-titulo">Nenhum livro encontrado</p>
+            <p class="estado-vazio-texto">
+                {% if busca %}
+                    Não encontramos resultados para "{{ busca }}". Tente outro título ou autor.
+                {% else %}
+                    Ainda não existem livros cadastrados no acervo.
+                {% endif %}
+            </p>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}

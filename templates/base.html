@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Estante{% endblock %} — Estante</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="layout">
+        <aside class="sidebar">
+            <a class="sidebar-marca" href="{{ url_for('painel') }}">
+                <span class="sidebar-logo">Estante</span>
+                <span class="sidebar-subtitulo">Biblioteca Comunitária</span>
+            </a>
+
+            <nav class="sidebar-nav" aria-label="Menu principal">
+                <a class="nav-link {% if pagina_ativa == 'painel' %}nav-link-ativo{% endif %}"
+                   href="{{ url_for('painel') }}">
+                    Painel
+                </a>
+                <a class="nav-link {% if pagina_ativa == 'acervo' %}nav-link-ativo{% endif %}"
+                   href="{{ url_for('livros') }}">
+                    Acervo
+                </a>
+                <a class="nav-link {% if pagina_ativa == 'leitores' %}nav-link-ativo{% endif %}"
+                   href="{{ url_for('leitores') }}">
+                    Leitores
+                </a>
+                <a class="nav-link {% if pagina_ativa == 'emprestimos' %}nav-link-ativo{% endif %}"
+                   href="{{ url_for('emprestimos') }}">
+                    Empréstimos
+                </a>
+            </nav>
+            {% if session.get('usuario') %}
+                <div class="sidebar-usuario">
+                    <p class="sidebar-usuario-nome">Olá, {{ session.get('usuario') }}</p>
+                    <form method="post" action="{{ url_for('logout') }}">
+                        <button class="btn btn-secundario btn-pequeno" type="submit">Sair</button>
+                    </form>
+                </div>
+            {% endif %}
+        </aside>
+
+        <main class="conteudo">
+            {% with mensagens = get_flashed_messages(with_categories=true) %}
+                {% if mensagens %}
+                    <div class="flash-lista" role="status" aria-live="polite">
+                        {% for categoria, mensagem in mensagens %}
+                            <div class="flash flash-{{ categoria }}">{{ mensagem }}</div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            {% endwith %}
+
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+</body>
+</html>

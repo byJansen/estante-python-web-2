@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+
+{% block title %}{{ 'Editar livro' if modo == 'editar' else 'Novo livro' }}{% endblock %}
+
+{% block content %}
+<header class="pagina-cabecalho">
+    <div>
+        <h1 class="pagina-titulo">{{ 'Editar livro' if modo == 'editar' else 'Novo livro' }}</h1>
+        <p class="pagina-subtitulo">
+            {{ 'Atualize os dados do livro no acervo.' if modo == 'editar' else 'Preencha os dados para cadastrar um livro no acervo.' }}
+        </p>
+    </div>
+    <a class="btn btn-secundario" href="{{ url_for('livros') }}">Voltar ao acervo</a>
+</header>
+
+<section class="card">
+    <form class="formulario"
+          method="post"
+          action="{{ url_for('editar_livro', id=livro_id) if modo == 'editar' else url_for('novo_livro') }}">
+        <div class="campo">
+            <label for="titulo">Título</label>
+            <input id="titulo" type="text" name="titulo" value="{{ dados.titulo }}">
+        </div>
+
+        <div class="campo">
+            <label for="autor">Autor</label>
+            <input id="autor" type="text" name="autor" value="{{ dados.autor }}">
+        </div>
+
+        <div class="campo">
+            <label for="ano">Ano</label>
+            <input id="ano" type="number" name="ano" value="{{ dados.ano }}">
+        </div>
+
+        <div class="campo">
+            <label for="exemplares">Exemplares</label>
+            <input id="exemplares" type="number" name="exemplares" value="{{ dados.exemplares }}">
+            <span class="campo-ajuda">
+                {{ 'Não pode ser menor que a quantidade atualmente emprestada.' if modo == 'editar' else 'Mínimo de 1 exemplar.' }}
+            </span>
+        </div>
+
+        <div class="formulario-acoes">
+            <button class="btn btn-principal" type="submit">
+                {{ 'Salvar alterações' if modo == 'editar' else 'Cadastrar livro' }}
+            </button>
+            <a class="btn btn-secundario" href="{{ url_for('livros') }}">Cancelar</a>
+        </div>
+    </form>
+</section>
+{% endblock %}

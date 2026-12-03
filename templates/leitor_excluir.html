@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+
+{% block title %}Excluir leitor{% endblock %}
+
+{% block content %}
+<header class="pagina-cabecalho">
+    <div>
+        <h1 class="pagina-titulo">Excluir leitor</h1>
+        <p class="pagina-subtitulo">Revise as informações do leitor antes de confirmar a remoção.</p>
+    </div>
+    <a class="btn btn-secundario" href="{{ url_for('leitores') }}">Voltar aos leitores</a>
+</header>
+
+<section class="card">
+    <div class="card-cabecalho">
+        <h2 class="card-titulo">{{ leitor.nome }}</h2>
+        <span class="badge badge-cinza">{{ leitor.email }}</span>
+    </div>
+    <p class="card-texto">Telefone: {{ leitor.telefone or 'Não informado' }}</p>
+</section>
+
+<section class="card">
+    {% if total_emprestimos > 0 %}
+        <div class="flash flash-erro">
+            Exclusão bloqueada: este leitor aparece em {{ total_emprestimos }} registro(s) de empréstimo.
+        </div>
+        <p class="card-texto">
+            Leitores vinculados a qualquer empréstimo — ativo ou já devolvido — não podem ser
+            excluídos, pois o histórico da biblioteca aponta para este cadastro.
+        </p>
+        <div class="formulario-acoes">
+            <a class="btn btn-secundario" href="{{ url_for('leitores') }}">Voltar aos leitores</a>
+        </div>
+    {% else %}
+        <div class="card-cabecalho">
+            <h2 class="card-titulo">Confirmar exclusão</h2>
+        </div>
+        <p class="card-texto">
+            Tem certeza que deseja excluir este leitor permanentemente?
+        </p>
+        <form class="formulario-acoes"
+              method="post"
+              action="{{ url_for('excluir_leitor', id=leitor.id) }}">
+            <button class="btn btn-perigo" type="submit">Confirmar exclusão</button>
+            <a class="btn btn-secundario" href="{{ url_for('leitores') }}">Cancelar</a>
+        </form>
+    {% endif %}
+</section>
+{% endblock %}

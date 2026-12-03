@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+
+{% block title %}Excluir livro{% endblock %}
+
+{% block content %}
+<header class="pagina-cabecalho">
+    <div>
+        <h1 class="pagina-titulo">Excluir livro</h1>
+        <p class="pagina-subtitulo">Revise as informações do título antes de confirmar a remoção.</p>
+    </div>
+    <a class="btn btn-secundario" href="{{ url_for('livros') }}">Voltar ao acervo</a>
+</header>
+
+<section class="card">
+    <div class="card-cabecalho">
+        <h2 class="card-titulo">{{ livro.titulo }}</h2>
+        <span class="badge badge-cinza">{{ livro.ano }}</span>
+    </div>
+    <p class="card-texto">Autor: {{ livro.autor }} · Exemplares: {{ livro.exemplares }}</p>
+</section>
+
+<section class="card">
+    {% if total_emprestimos > 0 %}
+        <div class="flash flash-erro">
+            Exclusão bloqueada: este livro aparece em {{ total_emprestimos }} registro(s) de empréstimo.
+        </div>
+        <p class="card-texto">
+            Livros vinculados a qualquer empréstimo — ativo ou já devolvido — não podem ser
+            excluídos, pois o histórico da biblioteca aponta para este registro.
+        </p>
+        <div class="formulario-acoes">
+            <a class="btn btn-secundario" href="{{ url_for('livros') }}">Voltar ao acervo</a>
+        </div>
+    {% else %}
+        <div class="card-cabecalho">
+            <h2 class="card-titulo">Confirmar exclusão</h2>
+        </div>
+        <p class="card-texto">
+            Tem certeza que deseja excluir este livro permanentemente do acervo?
+        </p>
+        <form class="formulario-acoes"
+              method="post"
+              action="{{ url_for('excluir_livro', id=livro.id) }}">
+            <button class="btn btn-perigo" type="submit">Confirmar exclusão</button>
+            <a class="btn btn-secundario" href="{{ url_for('livros') }}">Cancelar</a>
+        </form>
+    {% endif %}
+</section>
+{% endblock %}

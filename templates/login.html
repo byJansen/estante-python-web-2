@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+
+{% block title %}Entrar{% endblock %}
+
+{% block content %}
+<header class="pagina-cabecalho">
+    <div>
+        <h1 class="pagina-titulo">Entrar</h1>
+        <p class="pagina-subtitulo">Acesse o sistema com seu usuário e senha.</p>
+    </div>
+</header>
+
+<section class="card">
+    <form class="formulario" method="post" action="{{ url_for('login') }}">
+        <div class="campo">
+            <label for="nome">Usuário</label>
+            <input id="nome" type="text" name="nome" value="{{ nome|default('') }}" autocomplete="username">
+        </div>
+
+        <div class="campo">
+            <label for="senha">Senha</label>
+            <input id="senha" type="password" name="senha" autocomplete="current-password">
+        </div>
+
+        <div class="formulario-acoes">
+            <button class="btn btn-principal" type="submit">Entrar</button>
+        </div>
+    </form>
+</section>
+{% endblock %}

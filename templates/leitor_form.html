@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block title %}{{ 'Editar leitor' if modo == 'editar' else 'Novo leitor' }}{% endblock %}
+
+{% block content %}
+<header class="pagina-cabecalho">
+    <div>
+        <h1 class="pagina-titulo">{{ 'Editar leitor' if modo == 'editar' else 'Novo leitor' }}</h1>
+        <p class="pagina-subtitulo">
+            {{ 'Atualize os dados cadastrais do leitor.' if modo == 'editar' else 'Preencha os dados para cadastrar um novo leitor.' }}
+        </p>
+    </div>
+    <a class="btn btn-secundario" href="{{ url_for('leitores') }}">Voltar aos leitores</a>
+</header>
+
+<section class="card">
+    <form class="formulario"
+          method="post"
+          action="{{ url_for('editar_leitor', id=leitor_id) if modo == 'editar' else url_for('novo_leitor') }}">
+        <div class="campo">
+            <label for="nome">Nome</label>
+            <input id="nome" type="text" name="nome" value="{{ dados.nome }}">
+        </div>
+
+        <div class="campo">
+            <label for="email">E-mail</label>
+            <input id="email" type="text" name="email" value="{{ dados.email }}">
+            <span class="campo-ajuda">Cada leitor deve ter um e-mail único.</span>
+        </div>
+
+        <div class="campo">
+            <label for="telefone">Telefone</label>
+            <input id="telefone" type="text" name="telefone" value="{{ dados.telefone }}">
+        </div>
+
+        <div class="formulario-acoes">
+            <button class="btn btn-principal" type="submit">
+                {{ 'Salvar alterações' if modo == 'editar' else 'Cadastrar leitor' }}
+            </button>
+            <a class="btn btn-secundario" href="{{ url_for('leitores') }}">Cancelar</a>
+        </div>
+    </form>
+</section>
+{% endblock %}

@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+
+{% block title %}Painel{% endblock %}
+
+{% block content %}
+<header class="pagina-cabecalho">
+    <div>
+        <h1 class="pagina-titulo">Painel</h1>
+        <p class="pagina-subtitulo">Visão geral da biblioteca comunitária Estante.</p>
+    </div>
+</header>
+
+<section class="cards-numeros" aria-label="Indicadores do painel">
+    <div class="card-numero card-numero-destaque">
+        <p class="card-numero-rotulo">Títulos no acervo</p>
+        <p class="card-numero-valor">{{ resumo.titulos }}</p>
+    </div>
+    <div class="card-numero card-numero-destaque">
+        <p class="card-numero-rotulo">Exemplares disponíveis</p>
+        <p class="card-numero-valor">{{ resumo.exemplares_disponiveis }}</p>
+    </div>
+    <div class="card-numero card-numero-destaque">
+        <p class="card-numero-rotulo">Empréstimos ativos</p>
+        <p class="card-numero-valor">{{ resumo.ativos }}</p>
+    </div>
+    <div class="card-numero {% if resumo.atrasados > 0 %}card-numero-alerta{% else %}card-numero-destaque{% endif %}">
+        <p class="card-numero-rotulo">Atrasados</p>
+        <p class="card-numero-valor">{{ resumo.atrasados }}</p>
+    </div>
+</section>
+
+<section class="card">
+    <div class="card-cabecalho">
+        <h2 class="card-titulo">Empréstimos atrasados</h2>
+    </div>
+    {% if atrasados %}
+        <div class="tabela-container">
+            <table class="tabela">
+                <thead>
+                    <tr>
+                        <th>Leitor</th>
+                        <th>Livro</th>
+                        <th>Dias de atraso</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in atrasados %}
+                        <tr>
+                            <td>{{ item.leitor_nome }}</td>
+                            <td>{{ item.livro_titulo }}</td>
+                            <td>{{ item.dias_atraso }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="estado-vazio">
+            <p class="estado-vazio-titulo">Sem atrasos</p>
+            <p class="estado-vazio-texto">Nenhum empréstimo atrasado no momento.</p>
+        </div>
+    {% endif %}
+</section>
+
+<section class="card">
+    <div class="card-cabecalho">
+        <h2 class="card-titulo">Empréstimos mais recentes</h2>
+    </div>
+    {% if recentes %}
+        <div class="tabela-container">
+            <table class="tabela">
+                <thead>
+                    <tr>
+                        <th>Livro</th>
+                        <th>Leitor</th>
+                        <th>Empréstimo</th>
+                        <th>Previsto</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for e in recentes %}
+                        <tr>
+                            <td>{{ e.livro_titulo }}</td>
+                            <td>{{ e.leitor_nome }}</td>
+                            <td>{{ e.data_emprestimo | data_br }}</td>
+                            <td>{{ e.data_prevista | data_br }}</td>
+                            <td>
+                                {% if e.status == "Devolvido" %}
+                                    <span class="badge badge-cinza">Devolvido</span>
+                                {% elif e.status == "Atrasado" %}
+                                    <span class="badge badge-vermelho">Atrasado</span>
+                                {% else %}
+                                    <span class="badge badge-verde">No prazo</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="estado-vazio">
+            <p class="estado-vazio-titulo">Nenhum empréstimo</p>
+            <p class="estado-vazio-texto">Ainda não há empréstimos registrados.</p>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}
